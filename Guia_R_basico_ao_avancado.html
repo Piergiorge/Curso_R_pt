@@ -1,0 +1,1387 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>R do básico ao avançado · Guia de estudo</title>
+<style>
+:root{
+  --bg:#fbfaf7; --fg:#1f2328; --muted:#5d6670; --line:#e4e1d9; --card:#ffffff;
+  --side:#f3f1ec; --acc:#2266aa; --code-bg:#1e2430; --code-fg:#e6e9ef;
+  --basico:#2e7d4f; --inter:#2266aa; --graf:#8a4fb0; --avanc:#c0562a; --repro:#6b6b2a; --refs:#555;
+  --dica-bg:#eef6f0; --dica-bd:#2e7d4f; --at-bg:#fdf3ea; --at-bd:#c0562a;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#15181d; --fg:#e3e6ea; --muted:#9aa3ad; --line:#2c323a; --card:#1b1f25;
+    --side:#1a1e24; --acc:#7fb2ea; --code-bg:#0f1217;
+    --dica-bg:#18281e; --at-bg:#2b1f16; }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth; scroll-padding-top:16px}
+body{margin:0; background:var(--bg); color:var(--fg);
+  font:16px/1.65 "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif}
+a{color:var(--acc)}
+code,kbd,pre{font-family:"Cascadia Code","JetBrains Mono",Consolas,"SFMono-Regular",Menlo,monospace}
+:not(pre)>code{background:rgba(127,127,127,.14); padding:.08em .35em; border-radius:4px; font-size:.88em}
+kbd{border:1px solid var(--line); border-bottom-width:2px; border-radius:4px; padding:0 .35em; font-size:.85em; background:var(--card)}
+
+/* layout */
+.layout{display:grid; grid-template-columns:300px minmax(0,1fr)}
+nav.lateral{position:sticky; top:0; height:100vh; overflow-y:auto; background:var(--side);
+  border-right:1px solid var(--line); padding:20px 16px 40px; font-size:14px}
+nav.lateral .marca{font-weight:700; font-size:17px; margin:0 0 10px}
+nav.lateral input{width:100%; padding:7px 10px; border:1px solid var(--line); border-radius:6px;
+  background:var(--card); color:var(--fg); margin-bottom:12px; font:inherit}
+nav.lateral ul{list-style:none; margin:0; padding:0}
+nav.lateral li li a{display:block; padding:3px 8px; border-radius:5px; color:var(--fg); text-decoration:none; line-height:1.35}
+nav.lateral li li a:hover{background:rgba(127,127,127,.12)}
+nav.lateral li li a.ativo{background:var(--card); color:var(--acc); font-weight:600; box-shadow:inset 3px 0 0 var(--acc)}
+.toc-parte{margin:14px 0 4px}
+.toc-parte>a{display:block; font-weight:700; text-decoration:none; padding:2px 8px; font-size:13px; text-transform:uppercase; letter-spacing:.04em}
+.toc-parte.basico>a{color:var(--basico)} .toc-parte.inter>a{color:var(--inter)} .toc-parte.graf>a{color:var(--graf)}
+.toc-parte.avanc>a{color:var(--avanc)} .toc-parte.repro>a{color:var(--repro)} .toc-parte.refs>a{color:var(--muted)}
+main{padding:28px 48px 120px; max-width:980px}
+.menu-btn{display:none}
+
+/* capa */
+.capa{padding:24px 0 18px; border-bottom:1px solid var(--line); margin-bottom:22px}
+.sobretitulo{margin:0; color:var(--muted); font-size:14px; text-transform:uppercase; letter-spacing:.08em}
+.titulo{font-size:42px; line-height:1.1; margin:.25em 0 .2em; border:0; padding:0}
+.subtitulo{font-size:18px; color:var(--muted); margin:0 0 16px; max-width:720px}
+.trilha{display:flex; flex-wrap:wrap; gap:8px; align-items:center}
+.nivel{font-size:13px; font-weight:600; color:#fff; padding:4px 10px; border-radius:999px}
+.nivel.basico{background:var(--basico)} .nivel.inter{background:var(--inter)} .nivel.graf{background:var(--graf)}
+.nivel.avanc{background:var(--avanc)} .nivel.repro{background:var(--repro)}
+.seta{color:var(--muted)}
+
+/* títulos */
+h1.parte{font-size:28px; margin:56px 0 8px; padding:10px 0 10px 16px; border-left:6px solid; background:var(--card); border-radius:0 8px 8px 0}
+h1.parte.basico{border-color:var(--basico)} h1.parte.inter{border-color:var(--inter)} h1.parte.graf{border-color:var(--graf)}
+h1.parte.avanc{border-color:var(--avanc)} h1.parte.repro{border-color:var(--repro)} h1.parte.refs{border-color:var(--refs)}
+h2{font-size:23px; margin:40px 0 10px; padding-bottom:6px; border-bottom:1px solid var(--line)}
+h3{font-size:18px; margin:26px 0 8px}
+h2.exercicio-titulo{border-bottom:2px dashed var(--line)}
+
+/* blocos */
+.bloco{position:relative; margin:12px 0 18px}
+pre{background:var(--code-bg); color:var(--code-fg); padding:14px 16px; border-radius:8px; overflow-x:auto;
+  font-size:13.5px; line-height:1.55; margin:0; tab-size:2}
+pre code{background:none; padding:0; font-size:inherit}
+.copiar{position:absolute; top:8px; right:8px; font:12px/1 inherit; font-family:inherit; padding:5px 9px; border-radius:5px;
+  border:1px solid rgba(255,255,255,.2); background:rgba(255,255,255,.08); color:#cfd6e0; cursor:pointer; opacity:.75}
+.copiar:hover{opacity:1}
+.tk-com{color:#7f8a99; font-style:italic}
+.tk-out{color:#a8c7a0}
+.tk-str{color:#e6b673}
+.tk-kw{color:#d58bd8; font-weight:600}
+.tk-num{color:#f29e74}
+.tk-fun{color:#7cc4f5}
+.tk-op{color:#f07178}
+pre.codigo-bruto{margin:12px 0 18px}
+
+.aviso,.dica,.atencao{border-left:4px solid; border-radius:0 8px 8px 0; padding:10px 14px; margin:14px 0}
+.aviso{background:var(--card); border-color:var(--acc)}
+.dica{background:var(--dica-bg); border-color:var(--dica-bd)}
+.atencao{background:var(--at-bg); border-color:var(--at-bd)}
+
+table.tab{border-collapse:collapse; margin:12px 0 18px; font-size:14.5px; width:100%; background:var(--card)}
+table.tab th,table.tab td{border:1px solid var(--line); padding:6px 10px; text-align:left; vertical-align:top}
+table.tab thead th{background:rgba(127,127,127,.1)}
+table.resultado{width:auto} table.resultado td:nth-child(n+2){text-align:right; font-variant-numeric:tabular-nums}
+table.resultado td:last-child{text-align:left}
+.legenda{margin:6px 0 0; color:var(--muted); font-size:14px}
+
+ol.exercicios>li{margin:10px 0 16px}
+details{margin-top:8px; background:var(--card); border:1px solid var(--line); border-radius:8px; padding:6px 12px}
+details>summary{cursor:pointer; font-weight:600; color:var(--acc)}
+details[open]>summary{margin-bottom:6px}
+
+ol.referencias li{margin:0 0 14px; word-break:break-word}
+.uso{display:inline-block; margin-left:4px; font-size:12.5px; color:var(--muted); background:rgba(127,127,127,.12); padding:0 7px; border-radius:999px}
+.nota-refs{color:var(--muted); font-size:14px}
+footer{margin-top:60px; padding-top:14px; border-top:1px solid var(--line); color:var(--muted); font-size:13px}
+
+/* responsivo */
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr}
+  nav.lateral{position:fixed; z-index:20; left:0; top:0; width:86%; max-width:340px; transform:translateX(-105%); transition:transform .2s; box-shadow:0 0 30px rgba(0,0,0,.25)}
+  nav.lateral.aberto{transform:none}
+  main{padding:20px 18px 100px}
+  .menu-btn{display:block; position:fixed; z-index:30; right:14px; bottom:14px; border:0; border-radius:999px;
+    padding:10px 16px; background:var(--acc); color:#fff; font:600 14px system-ui; box-shadow:0 4px 14px rgba(0,0,0,.25)}
+  .titulo{font-size:32px}
+}
+@media print{
+  nav.lateral,.menu-btn,.copiar{display:none}
+  .layout{display:block} main{max-width:none; padding:0}
+  pre{white-space:pre-wrap; background:#f4f4f4; color:#111}
+  .tk-com,.tk-out,.tk-str,.tk-kw,.tk-num,.tk-fun,.tk-op{color:#111}
+  details{border:0; padding:0}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="lateral" id="lateral" aria-label="Sumário">
+  <p class="marca">R: básico → avançado</p>
+  <input type="search" id="busca" placeholder="Buscar seção..." aria-label="Buscar seção">
+  <ul id="toc">
+<li class="toc-parte basico"><a href="#parte1">Parte 1 · Básico</a><ul>
+<li><a href="#o-que-e-r">1. O que é o R e como começar</a></li>
+<li><a href="#console">2. Console, atribuição e nomes</a></li>
+<li><a href="#funcoes">3. Funções: a unidade de trabalho do R</a></li>
+<li><a href="#vetores">4. Vetores</a></li>
+<li><a href="#vetorizacao">5. Operações vetorizadas</a></li>
+<li><a href="#fatores">6. Fatores</a></li>
+<li><a href="#listas">7. Listas</a></li>
+<li><a href="#data-frames">8. Data frames e matrizes</a></li>
+<li><a href="#arquivos">9. Lendo e salvando arquivos</a></li>
+<li><a href="#filtragem">10. Testes lógicos e filtragem</a></li>
+<li><a href="#graficos-basicos">11. Primeiros gráficos</a></li>
+<li><a href="#ex-parte1">Exercícios · Parte 1</a></li>
+</ul></li>
+<li class="toc-parte inter"><a href="#parte2">Parte 2 · Intermediário</a><ul>
+<li><a href="#toolbox">12. Caixa de ferramentas para manipular dados</a></li>
+<li><a href="#texto">13. Manipulação de texto</a></li>
+<li><a href="#combinar">14. Juntando e reorganizando tabelas</a></li>
+<li><a href="#loops">15. Laços: for e a família apply</a></li>
+<li><a href="#funcoes-proprias">16. Escrevendo suas próprias funções</a></li>
+<li><a href="#pacotes">17. Pacotes: CRAN e Bioconductor</a></li>
+<li><a href="#ex-parte2">Exercícios · Parte 2</a></li>
+</ul></li>
+<li class="toc-parte graf"><a href="#parte3">Parte 3 · Gráficos avançados no R base</a><ul>
+<li><a href="#modelo-pintor">18. O modelo do pintor e as opções gerais</a></li>
+<li><a href="#cores">19. Cores e paletas</a></li>
+<li><a href="#sobreposicoes">20. Sobreposições, eixos e legendas</a></li>
+<li><a href="#heatmap">21. Heatmaps com pheatmap</a></li>
+<li><a href="#exportar">22. Exportando com qualidade de publicação</a></li>
+<li><a href="#ex-parte3">Exercícios · Parte 3</a></li>
+</ul></li>
+<li class="toc-parte avanc"><a href="#parte4">Parte 4 · Avançado com tidyverse</a><ul>
+<li><a href="#tidyverse-intro">23. O que é o tidyverse e o pipe</a></li>
+<li><a href="#readr">24. Lendo arquivos com readr</a></li>
+<li><a href="#dplyr-basico">25. Selecionar, filtrar e ordenar</a></li>
+<li><a href="#tidy-data">26. Dados "tidy": pivot_longer e pivot_wider</a></li>
+<li><a href="#mutate">27. Criando e modificando colunas</a></li>
+<li><a href="#group-by">28. Agrupando e resumindo</a></li>
+<li><a href="#joins">29. Juntando tabelas</a></li>
+<li><a href="#funcoes-tidy">30. Funções próprias com o tidyverse</a></li>
+<li><a href="#ggplot2">31. Gráficos com ggplot2 (introdução)</a></li>
+<li><a href="#ex-parte4">Exercícios · Parte 4</a></li>
+</ul></li>
+<li class="toc-parte repro"><a href="#parte5">Parte 5 · Reprodutibilidade e próximos passos</a><ul>
+<li><a href="#scripts">32. Scripts limpos e reprodutíveis</a></li>
+<li><a href="#notebooks">33. Documentando com R Markdown e Quarto</a></li>
+<li><a href="#erros">34. Erros, depuração e desempenho</a></li>
+<li><a href="#proximos">35. Para onde ir depois</a></li>
+</ul></li>
+<li class="toc-parte refs"><a href="#referencias">Referências</a><ul>
+</ul></li>
+  </ul>
+</nav>
+<main>
+<header class="capa">
+  <p class="sobretitulo">Guia de estudo · Programação em R para Biologia</p>
+  <h1 class="titulo">R do básico ao avançado</h1>
+  <p class="subtitulo">Do console ao tidyverse, com exemplos de dados de expressão gênica. Guia baseado nos cursos de R do Babraham Bioinformatics (referências no final).</p>
+  <div class="trilha">
+    <span class="nivel basico">Parte 1 · Básico</span>
+    <span class="seta">→</span>
+    <span class="nivel inter">Parte 2 · Intermediário</span>
+    <span class="seta">→</span>
+    <span class="nivel graf">Parte 3 · Gráficos</span>
+    <span class="seta">→</span>
+    <span class="nivel avanc">Parte 4 · Tidyverse</span>
+    <span class="seta">→</span>
+    <span class="nivel repro">Parte 5 · Ir além</span>
+  </div>
+</header>
+
+<div class="aviso">
+  <strong>Como usar este guia.</strong> Cada seção traz explicação curta, código para copiar (botão <em>Copiar</em> no canto do bloco) e, ao fim de cada parte, exercícios com gabarito escondido. Linhas que começam com <code>#&gt;</code> mostram a saída que o R imprime. Os valores de expressão usados nos exemplos são <strong>fictícios</strong> e já estão em escala log2.
+</div>
+
+<!-- ===================================================== -->
+<h1 class="parte basico" id="parte1">Parte 1 · Básico</h1>
+
+<h2 id="o-que-e-r">1. O que é o R e como começar</h2>
+<p>R é uma linguagem e um ambiente para estatística e gráficos. É gratuito, roda em Windows, macOS e Linux, lida bem com conjuntos de dados grandes e tem milhares de pacotes, incluindo o ecossistema <strong>Bioconductor</strong> para genômica. O lado menos agradável: a curva de aprendizado é íngreme no começo e o nome de uma letra só dificulta buscas na internet (busque "R language" ou "rstats").</p>
+<p>A instalação recomendada é: primeiro o <strong>R</strong> (<a href="https://cran.r-project.org">CRAN</a>), depois o <strong>RStudio</strong> (ou Positron), que é o ambiente de trabalho com editor, console, painel de variáveis e painel de gráficos.</p>
+
+<h3>Pedindo ajuda</h3>
+<div class="bloco"><button class="copiar" type="button">Copiar</button><pre><code class="r">?mean                 # página de ajuda de uma função
+help("mean")          # o mesmo
+??"standard deviation" # busca por palavra-chave em toda a documentação
+help.search("regression")
+example("mean")       # roda os exemplos da página de ajuda</code></pre></div>
+<div class="dica"><strong>Dica.</strong> Toda página de ajuda segue o mesmo roteiro: <em>Description</em>, <em>Usage</em> (assinatura da função e valores padrão), <em>Arguments</em>, <em>Value</em> (o que a função devolve) e <em>Examples</em>. Leia primeiro <em>Usage</em> e <em>Examples</em>.</div>
+
+<h2 id="console">2. Console, atribuição e nomes</h2>
+<p>O console funciona como uma calculadora: você digita uma expressão, aperta Enter e o R devolve o resultado. Para guardar um valor, usamos a <strong>atribuição</strong> com <code>&lt;-</code> (o <code>=</code> também funciona, mas <code>&lt;-</code> é a convenção). No RStudio, o atalho é <kbd>Alt</kbd> + <kbd>-</kbd>.</p>
+<div class="bloco"><button class="copiar" type="button">Copiar</button><pre><code class="r">2 + 3 * 4
+#&gt; [1] 14
+
+n_amostras &lt;- 24
+n_genes &lt;- 20000
+n_genes / n_amostras
+#&gt; [1] 833.3333
+
+ls()             # lista os objetos criados nesta sessão
+rm(n_genes)      # remove um objeto</code></pre></div>
+<p>O <code>[1]</code> na saída indica a posição do primeiro elemento mostrado naquela linha. Ele aparece porque, para o R, até um número isolado é um vetor de tamanho 1.</p>
+
+<h3>Regras para nomes</h3>
+<ul>
+  <li>Começam com letra (ou ponto seguido de letra); podem conter letras, números, <code>.</code> e <code>_</code>.</li>
+  <li>O R diferencia maiúsculas de minúsculas: <code>Gene</code> e <code>gene</code> são objetos diferentes.</li>
+  <li>Prefira nomes descritivos em <code>snake_case</code>: <code>expr_normalizada</code>, <code>tabela_clinica</code>.</li>
+  <li>Evite nomes de funções existentes (<code>c</code>, <code>t</code>, <code>mean</code>, <code>data</code>).</li>
+</ul>
+
+<h2 id="funcoes">3. Funções: a unidade de trabalho do R</h2>
+<p>Quase tudo no R é feito chamando funções: <code>nome_da_funcao(argumento1, argumento2, ...)</code>. Argumentos podem ser passados por posição ou por nome. Argumentos com valor padrão podem ser omitidos.</p>
+<div class="bloco"><button class="copiar" type="button">Copiar</button><pre><code class="r">sqrt(16)
+#&gt; [1] 4
+log2(1024)
+#&gt; [1] 10
+log(100, base = 10)       # argumento nomeado
+#&gt; [1] 2
+round(3.14159, digits = 2)
+#&gt; [1] 3.14
+
+# Funções podem ser aninhadas: o R resolve de dentro para fora
+round(log2(1500), 1)
+#&gt; [1] 10.6</code></pre></div>
+
+<h2 id="vetores">4. Vetores</h2>
+<p>O <strong>vetor</strong> é a estrutura fundamental do R: uma sequência de valores <em>do mesmo tipo</em>. Os tipos básicos são <code>numeric</code> (números), <code>character</code> (texto), <code>logical</code> (<code>TRUE</code>/<code>FALSE</code>) e <code>factor</code> (categorias, ver seção 6).</p>
+
+<h3>Criando vetores</h3>
+<div class="bloco"><button class="copiar" type="button">Copiar</button><pre><code class="r">genes &lt;- c("SHANK3", "NRXN1", "NLGN3", "MECP2")   # c() = combine
+expressao &lt;- c(5.2, 7.1, 6.3, 8.0)
+significativo &lt;- c(TRUE, FALSE, FALSE, TRUE)
+
+1:10                       # sequência de inteiros
+seq(0, 1, by = 0.25)
+#&gt; [1] 0.00 0.25 0.50 0.75 1.00
+seq(1, 100, length.out = 5)
+#&gt; [1]   1.00  25.75  50.50  75.25 100.00
+rep(c("caso", "controle"), times = 2)
+#&gt; [1] "caso"     "controle" "caso"     "controle"
+rep(c("caso", "controle"), each = 2)
+#&gt; [1] "caso"     "caso"     "controle" "controle"
+
+class(genes)
+#&gt; [1] "character"
+length(expressao)
+#&gt; [1] 4</code></pre></div>
+
+<h3>Acessando partes de um vetor (indexação)</h3>
+<p>Colchetes <code>[ ]</code> selecionam elementos. A contagem começa em <strong>1</strong> (não em 0, como em Python).</p>
+<div class="bloco"><button class="copiar" type="button">Copiar</button><pre><code class="r">genes[2]
+#&gt; [1] "NRXN1"
+genes[c(1, 3)]
+#&gt; [1] "SHANK3" "NLGN3"
+genes[2:4]
+#&gt; [1] "NRXN1" "NLGN3" "MECP2"
+genes[-1]                  # índice negativo = tudo MENOS o elemento 1
+#&gt; [1] "NRXN1" "NLGN3" "MECP2"
+
+# Vetores podem ter nomes, e os nomes servem de índice
+names(expressao) &lt;- genes
+expressao["MECP2"]
+#&gt; MECP2
+#&gt;     8</code></pre></div>
+
+<h3>Tipos e coerção</h3>
+<p>Como o vetor guarda um só tipo, misturar tipos força uma <strong>coerção</strong> para o tipo mais geral (<em>logical → numeric → character</em>). Isso é fonte comum de erro ao ler planilhas: uma única célula com texto transforma a coluna inteira em <code>character</code>.</p>
+<div class="bloco"><button class="copiar" type="button">Copiar</button><pre><code class="r">c(1, "a", TRUE)
+#&gt; [1] "1"    "a"    "TRUE"
+c(1, TRUE, FALSE)
+#&gt; [1] 1 1 0
+as.numeric(c("1.5", "2", "três"))
+#&gt; [1] 1.5 2.0  NA
+#&gt; Warning message: NAs introduced by coercion</code></pre></div>
+
+<h2 id="vetorizacao">5. Operações vetorizadas</h2>
+<p>Funções e operadores aritméticos do R atuam sobre o vetor inteiro de uma vez, elemento a elemento, sem precisar de laço. Esse é o "jeito R" de pensar.</p>
+<div class="bloco"><button class="copiar" type="button">Copiar</button><pre><code class="r">caso     &lt;- c(3.1, 6.2, 6.0, 7.2)
+controle &lt;- c(5.2, 7.1, 6.3, 8.0)
+
+caso - controle            # diferença em log2 = log2 fold change
+#&gt; [1] -2.1 -0.9 -0.3 -0.8
+2^(caso - controle)        # de volta para razão linear
+mean(caso)
+#&gt; [1] 5.625
+sum(caso &gt; 6)              # TRUE conta como 1
+#&gt; [1] 2</code></pre></div>
+<p>Quando os vetores têm tamanhos diferentes, o menor é <strong>reciclado</strong>. Isso é útil (multiplicar tudo por um escalar) mas pode esconder erros quando os tamanhos não são múltiplos.</p>
+<div class="bloco"><button class="copiar" type="button">Copiar</button><pre><code class="r">1:6 + c(10, 20)
+#&gt; [1] 11 22 13 24 15 26
+1:5 + c(10, 20)
+#&gt; Warning: longer object length is not a multiple of shorter object length</code></pre></div>
+
+<h2 id="fatores">6. Fatores</h2>
+<p>Um <strong>fator</strong> representa uma variável categórica (grupo, genótipo, sexo). Ele guarda os valores e a lista de categorias possíveis (<em>levels</em>). Por padrão, os níveis ficam em ordem alfabética; a ordem importa para gráficos e para o grupo de referência em modelos estatísticos.</p>
+<div class="bloco"><button class="copiar" type="button">Copiar</button><pre><code class="r">grupo &lt;- factor(c("controle", "caso", "caso", "controle", "caso"))
+levels(grupo)
+#&gt; [1] "caso"     "controle"
+table(grupo)
+#&gt; grupo
+#&gt;     caso controle
+#&gt;        3        2
+
+# Definindo a ordem (controle como referência)
+grupo &lt;- factor(grupo, levels = c("controle", "caso"))
+grupo &lt;- relevel(grupo, ref = "controle")   # alternativa</code></pre></div>
+
+<h2 id="listas">7. Listas</h2>
+<p>Uma <strong>lista</strong> é um contêiner que aceita elementos de tipos e tamanhos diferentes, inclusive outras listas. Muitas funções de análise devolvem listas (por exemplo, o resultado de <code>t.test()</code>).</p>
+<div class="bloco"><button class="copiar" type="button">Copiar</button><pre><code class="r">variante &lt;- list(
+  gene = "SHANK3",
+  posicao = 50674415,
+  alelos = c("G", "A"),
+  patogenica = TRUE
+)
+
+variante$gene              # acesso por nome com $
+#&gt; [1] "SHANK3"
+variante[["alelos"]]       # [[ ]] devolve o elemento em si
+#&gt; [1] "G" "A"
+variante["alelos"]         # [ ] devolve uma sublista
+names(variante)
+str(variante)              # estrutura resumida: use sempre!
+
+teste &lt;- t.test(c(3.1, 3.4, 3.0), c(5.2, 5.5, 5.1))
+names(teste)
+teste$p.value</code></pre></div>
+
+<h2 id="data-frames">8. Data frames e matrizes</h2>
+<p>O <strong>data frame</strong> é a tabela do R: cada coluna é um vetor (com seu próprio tipo) e todas as colunas têm o mesmo número de linhas. Ao longo do guia vamos usar esta tabela de exemplo:</p>
+<div class="bloco"><button class="copiar" type="button">Copiar</button><pre><code class="r">expr &lt;- data.frame(
+  gene       = c("SHANK3", "NRXN1", "NLGN3", "MECP2", "FMR1", "APOE", "SNCA", "SOD1"),
+  cromossomo = c("22", "2", "X", "X", "X", "19", "4", "21"),
+  controle_1 = c(5.2, 7.1, 6.3, 8.0, 9.1, 10.2, 6.6, 7.7),
+  controle_2 = c(5.5, 6.8, 6.1, 8.3, 8.7, 10.5, 6.9, 7.4),
+  caso_1     = c(3.1, 6.2, 6.0, 7.2, 4.0, 10.1, 9.8, 7.9),
+  caso_2     = c(3.4, 5.9, 5.8, 7.0, 4.4, 9.9, 10.3, 8.2)
+)
+
+head(expr)         # primeiras linhas
+str(expr)          # tipo de cada coluna
+summary(expr)      # resumo estatístico por coluna
+dim(expr)          # linhas e colunas
+#&gt; [1] 8 6
+nrow(expr); ncol(expr)
+colnames(expr)</code></pre></div>
+
+<h3>Indexação com [linha, coluna]</h3>
+<p>Data frames usam dois índices: <code>[linhas, colunas]</code>. Deixar um lado vazio significa "todas".</p>
+<div class="bloco"><button class="copiar" type="button">Copiar</button><pre><code class="r">expr[1, ]                  # linha 1, todas as colunas
+expr[, 3]                  # coluna 3 inteira (vira vetor)
+expr[2:4, c("gene", "caso_1")]
+expr$caso_1                # coluna por nome
+expr[["gene"]]
+
+# Usar os genes como nomes de linha
+rownames(expr) &lt;- expr$gene
+expr["FMR1", "caso_1"]
+#&gt; [1] 4</code></pre></div>
+
+<h3>Matrizes</h3>
+<p>Uma <strong>matriz</strong> é bidimensional como o data frame, mas todos os valores têm o mesmo tipo. Matrizes de contagem e de expressão (genes × amostras) costumam ser matrizes numéricas, exigidas por funções como <code>heatmap()</code>, <code>pheatmap()</code> e <code>cor()</code>.</p>
+<div class="bloco"><button class="copiar" type="button">Copiar</button><pre><code class="r">mat &lt;- as.matrix(expr[, 3:6])   # só as colunas numéricas
+class(mat)
+#&gt; [1] "matrix" "array"
+t(mat)                          # transposta: amostras nas linhas
+cor(mat)                        # correlação entre amostras</code></pre></div>
+
+<h2 id="arquivos">9. Lendo e salvando arquivos</h2>
+<p>O R lê e escreve arquivos a partir do <strong>diretório de trabalho</strong>. No RStudio, o melhor é trabalhar dentro de um <em>Project</em> (.Rproj): o diretório de trabalho passa a ser a pasta do projeto e você usa caminhos relativos.</p>
+<div class="bloco"><button class="copiar" type="button">Copiar</button><pre><code class="r">getwd()                              # onde estou?
+setwd("C:/Users/eu/projeto")         # mudar (no Windows use / ou \\)
+
+# Arquivos separados por tabulação (TSV), o formato mais comum em bioinformática
+clinico &lt;- read.delim("clinical.txt")
+
+# CSV (vírgula como separador)
+dados &lt;- read.csv("tabela.csv")
+# CSV no padrão brasileiro (; como separador e vírgula decimal)
+dados &lt;- read.csv2("tabela_br.csv")
+
+# A forma geral, que as anteriores especializam
+dados &lt;- read.table("arquivo.txt", sep = "\t", header = TRUE)
+
+# Problemas comuns: aspas soltas em textos e nomes de coluna alterados
+dados &lt;- read.delim("arquivo.txt", quote = "", check.names = FALSE)
+
+head(dados); tail(dados); summary(dados)</code></pre></div>
+<div class="atencao"><strong>Atenção.</strong> Por padrão, <code>read.table()</code> e afins trocam caracteres "ilegais" nos nomes de colunas por pontos (por exemplo <code>TCGA-OR-A5J1-01</code> vira <code>TCGA.OR.A5J1.01</code>). Use <code>check.names = FALSE</code> para manter os nomes originais. Arquivos <code>.gz</code> podem ser lidos diretamente pelas funções <code>read.*</code>.</div>
+
+<h3>Escrevendo</h3>
+<div class="bloco"><button class="copiar" type="button">Copiar</button><pre><code class="r">write.table(expr, "expressao_saida.tsv",
+            sep = "\t", quote = FALSE, row.names = FALSE)
+write.csv(expr, "expressao_saida.csv", row.names = FALSE)
+
+# Para guardar QUALQUER objeto R (lista, modelo, data frame) e recuperar intacto
+saveRDS(expr, "expr.rds")
+expr &lt;- readRDS("expr.rds")</code></pre></div>
+
+<h2 id="filtragem">10. Testes lógicos e filtragem</h2>
+<p>Comparações produzem vetores lógicos, e vetores lógicos podem ser usados como índice. É assim que se filtra no R base.</p>
+<table class="tab">
+  <thead><tr><th>Operador</th><th>Significado</th><th>Operador</th><th>Significado</th></tr></thead>
+  <tbody>
+    <tr><td><code>==</code></td><td>igual</td><td><code>!=</code></td><td>diferente</td></tr>
+    <tr><td><code>&lt;</code>, <code>&gt;</code></td><td>menor, maior</td><td><code>&lt;=</code>, <code>&gt;=</code></td><td>menor/maior ou igual</td></tr>
+    <tr><td><code>&amp;</code></td><td>E (ambos verdadeiros)</td><td><code>|</code></td><td>OU (pelo menos um)</td></tr>
+    <tr><td><code>!</code></td><td>NÃO (inverte)</td><td><code>%in%</code></td><td>pertence ao conjunto</td></tr>
+  </tbody>
+</table>
+<div class="bloco"><button class="copiar" type="button">Copiar</button><pre><code class="r">expr$caso_1 &lt; 5
+#&gt; [1]  TRUE FALSE FALSE FALSE  TRUE FALSE FALSE FALSE
+
+expr[expr$caso_1 &lt; 5, ]                      # linhas onde a condição é TRUE
+expr[expr$cromossomo == "X" &amp; expr$caso_1 &gt; 5, "gene"]
+#&gt; [1] "NLGN3" "MECP2"
+
+which(expr$caso_1 &lt; 5)                       # posições dos TRUE
+#&gt; [1] 1 5
+
+# subset(): mesma ideia, sintaxe mais legível
+subset(expr, cromossomo == "X", select = c(gene, caso_1))</code></pre></div>
+<div class="dica"><strong>Dica.</strong> Use <code>==</code> para comparar e <code>=</code> (ou <code>&lt;-</code>) para atribuir. Para testar se um valor é <code>NA</code>, use <code>is.na(x)</code>; <code>x == NA</code> sempre devolve <code>NA</code>.</div>
+
+<h2 id="graficos-basicos">11. Primeiros gráficos</h2>
+<p>O R base tem funções prontas para os tipos de gráfico mais comuns. Cada uma recebe vetores ou tabelas e aceita argumentos de título e eixos (<code>main</code>, <code>xlab</code>, <code>ylab</code>).</p>
+<div class="bloco"><button class="copiar" type="button">Copiar</button><pre><code class="r">mat &lt;- as.matrix(expr[, 3:6])
+
+boxplot(mat, main = "Distribuição por amostra", ylab = "log2 expressão",
+        col = c("grey80", "grey80", "tomato", "tomato"))
+
+barplot(colMeans(mat), main = "Média por amostra", las = 2)
+
+plot(expr$controle_1, expr$caso_1,
+     xlab = "Controle 1", ylab = "Caso 1", pch = 19)
+abline(0, 1, lty = 2)                       # linha y = x
+text(expr$controle_1, expr$caso_1, labels = expr$gene, pos = 3, cex = 0.7)
+
+stripchart(list(controle = c(expr$controle_1, expr$controle_2),
+                caso = c(expr$caso_1, expr$caso_2)),
+           vertical = TRUE, method = "jitter", pch = 19)
+
+hist(rnorm(1000), breaks = 30, main = "Histograma")
+
+# Linha: valores ordenados de uma amostra
+plot(sort(expr$caso_1), type = "l", lwd = 2)</code></pre></div>
+
+<h3>Exportando figuras</h3>
+<p>No RStudio, o painel <em>Plots</em> tem o botão <em>Export</em>. Em scripts, abra um dispositivo gráfico, desenhe e feche com <code>dev.off()</code>:</p>
+<div class="bloco"><button class="copiar" type="button">Copiar</button><pre><code class="r">pdf("boxplot.pdf", width = 7, height = 5)        # vetorial, ideal para artigos
+boxplot(mat)
+dev.off()
+
+png("boxplot.png", width = 1800, height = 1200, res = 300)
+boxplot(mat)
+dev.off()</code></pre></div>
+
+<h2 id="ex-parte1" class="exercicio-titulo">Exercícios · Parte 1</h2>
+<ol class="exercicios">
+  <li>Crie um vetor com as idades <code>c(4, 7, 3, 9, 5, 12)</code> de crianças de uma coorte de TEA. Calcule média, mediana e desvio padrão.
+    <details><summary>Gabarito</summary>
+<div class="bloco"><button class="copiar" type="button">Copiar</button><pre><code class="r">idade &lt;- c(4, 7, 3, 9, 5, 12)
+mean(idade); median(idade); sd(idade)</code></pre></div>
+    </details></li>
+  <li>Usando <code>expr</code>, mostre apenas os genes cuja expressão em <code>controle_1</code> é maior que 8.
+    <details><summary>Gabarito</summary>
+<div class="bloco"><button class="copiar" type="button">Copiar</button><pre><code class="r">expr[expr$controle_1 &gt; 8, "gene"]
+#&gt; [1] "FMR1" "APOE"</code></pre></div>
+    </details></li>
+  <li>Crie a coluna <code>media_caso</code> com a média de <code>caso_1</code> e <code>caso_2</code> e a coluna <code>log2fc</code> com <code>media_caso - media_controle</code>.
+    <details><summary>Gabarito</summary>
+<div class="bloco"><button class="copiar" type="button">Copiar</button><pre><code class="r">expr$media_controle &lt;- (expr$controle_1 + expr$controle_2) / 2
+expr$media_caso     &lt;- (expr$caso_1 + expr$caso_2) / 2
+expr$log2fc &lt;- expr$media_caso - expr$media_controle
+expr[, c("gene", "log2fc")]</code></pre></div>
+    </details></li>
+  <li>Faça um gráfico de dispersão de <code>media_controle</code> (x) contra <code>media_caso</code> (y) e salve em PNG com resolução de 300 dpi.
+    <details><summary>Gabarito</summary>
+<div class="bloco"><button class="copiar" type="button">Copiar</button><pre><code class="r">png("dispersao.png", width = 1500, height = 1500, res = 300)
+plot(expr$media_controle, expr$media_caso, pch = 19,
+     xlab = "Controle (média)", ylab = "Caso (média)")
+abline(0, 1, lty = 2)
+dev.off()</code></pre></div>
+    </details></li>
+</ol>
+<!-- ===================================================== -->
+<h1 class="parte inter" id="parte2">Parte 2 · Intermediário</h1>
+
+<h2 id="toolbox">12. Caixa de ferramentas para manipular dados</h2>
+<p>Um conjunto pequeno de funções resolve a maior parte das tarefas de limpeza de dados no R base.</p>
+
+<h3>Combinando condições, any() e all()</h3>
+<div class="bloco"><button class="copiar" type="button">Copiar</button><pre><code class="r">x &lt;- c(2.5, NA, 8.1, 0.3, 5.0)
+x &gt; 1 &amp; !is.na(x)
+#&gt; [1]  TRUE FALSE  TRUE FALSE  TRUE
+any(x &gt; 8, na.rm = TRUE)
+#&gt; [1] TRUE
+all(x &gt; 0, na.rm = TRUE)
+#&gt; [1] TRUE</code></pre></div>
+
+<h3>Duplicados e valores únicos</h3>
+<div class="bloco"><button class="copiar" type="button">Copiar</button><pre><code class="r">ids &lt;- c("rs123", "rs456", "rs123", "rs789", "rs456")
+duplicated(ids)
+#&gt; [1] FALSE FALSE  TRUE FALSE  TRUE
+unique(ids)
+#&gt; [1] "rs123" "rs456" "rs789"
+ids[!duplicated(ids, fromLast = TRUE)]   # mantém a ÚLTIMA ocorrência
+#&gt; [1] "rs123" "rs789" "rs456"
+table(ids)                               # contagem de cada valor</code></pre></div>
+
+<h3>Ordenação: sort() e order()</h3>
+<p><code>sort()</code> ordena um vetor. <code>order()</code> devolve as <em>posições</em> na ordem certa e é o que se usa para ordenar as linhas de uma tabela.</p>
+<div class="bloco"><button class="copiar" type="button">Copiar</button><pre><code class="r">sort(expr$caso_1, decreasing = TRUE)
+expr[order(expr$caso_1), c("gene", "caso_1")]                 # crescente
+expr[order(expr$cromossomo, -expr$caso_1), ]                  # por cromossomo, depois caso_1 decrescente</code></pre></div>
+
+<h3>Operações de conjuntos</h3>
+<div class="bloco"><button class="copiar" type="button">Copiar</button><pre><code class="r">genes_tea &lt;- c("SHANK3", "NRXN1", "NLGN3", "MECP2", "FMR1", "CHD8")
+genes_di  &lt;- c("MECP2", "FMR1", "SYNGAP1", "ARID1B")
+
+intersect(genes_tea, genes_di)
+#&gt; [1] "MECP2" "FMR1"
+setdiff(genes_tea, genes_di)
+#&gt; [1] "SHANK3" "NRXN1"  "NLGN3"  "CHD8"
+union(genes_tea, genes_di)
+genes_tea %in% genes_di
+#&gt; [1] FALSE FALSE FALSE  TRUE  TRUE FALSE
+expr[expr$gene %in% genes_di, ]</code></pre></div>
+
+<h3>Valores ausentes e testes de tipo</h3>
+<div class="bloco"><button class="copiar" type="button">Copiar</button><pre><code class="r">y &lt;- c(1.2, NA, 3.4, Inf, -2)
+is.na(y)
+is.finite(y)
+mean(y)                    # NA "contamina" o resultado
+#&gt; [1] NA
+mean(y[is.finite(y)])
+#&gt; [1] 0.8666667
+sum(is.na(y))              # quantos NAs?
+complete.cases(airquality) # linhas sem nenhum NA (em data frames)
+is.numeric(y); is.character(y)</code></pre></div>
+
+<h3>Condicionais: if / else e ifelse()</h3>
+<p><code>if</code> avalia <strong>um único</strong> valor lógico e decide qual bloco executar. Para classificar um vetor inteiro, use a versão vetorizada <code>ifelse()</code>.</p>
+<div class="bloco"><button class="copiar" type="button">Copiar</button><pre><code class="r">p &lt;- 0.003
+if (p &lt; 0.05) {
+  message("Diferença significativa")
+} else {
+  message("Não significativo")
+}
+
+expr$direcao &lt;- ifelse(expr$caso_1 &gt; expr$controle_1, "sobe", "desce")</code></pre></div>
+
+<h2 id="texto">13. Manipulação de texto</h2>
+<p>Identificadores de genes, amostras e variantes são texto, e boa parte da limpeza de dados biológicos é manipulação de strings.</p>
+<div class="bloco"><button class="copiar" type="button">Copiar</button><pre><code class="r">paste("chr", expr$cromossomo, sep = "")
+paste0("chr", expr$cromossomo)              # mesmo resultado, sem separador
+paste(expr$gene, collapse = ", ")           # junta tudo em uma string só
+sprintf("%s: log2FC = %.2f", "FMR1", -4.7)
+#&gt; [1] "FMR1: log2FC = -4.70"
+
+toupper("shank3"); tolower("SHANK3")
+nchar("ATGCGT")
+#&gt; [1] 6
+substr("ATGCGTACG", 1, 3)                   # primeiro códon
+#&gt; [1] "ATG"
+
+# strsplit() devolve uma LISTA (um elemento por string de entrada)
+strsplit("chr22:50674415:G:A", ":")
+#&gt; [[1]]
+#&gt; [1] "chr22"    "50674415" "G"        "A"
+strsplit("chr22:50674415:G:A", ":")[[1]][2]
+#&gt; [1] "50674415"</code></pre></div>
+
+<h3>Busca e substituição com expressões regulares</h3>
+<p><code>grep()</code> devolve posições (ou valores com <code>value = TRUE</code>), <code>grepl()</code> devolve TRUE/FALSE e <code>sub()</code>/<code>gsub()</code> substituem a primeira/todas as ocorrências. A busca diferencia maiúsculas e minúsculas, a menos que você use <code>ignore.case = TRUE</code>.</p>
+<div class="bloco"><button class="copiar" type="button">Copiar</button><pre><code class="r">grep("^N", expr$gene)                       # genes que começam com N
+#&gt; [1] 2 3
+grep("^N", expr$gene, value = TRUE)
+#&gt; [1] "NRXN1" "NLGN3"
+grepl("X", expr$cromossomo)
+
+gsub("[0-9]+$", "", expr$gene)              # remove o número final do símbolo
+#&gt; [1] "SHANK" "NRXN"  "NLGN"  "MECP"  "FMR"   "APOE"  "SNCA"  "SOD"
+
+amostras &lt;- c("TCGA.OR.A5J1.01", "TCGA.OR.A5J2.01")
+gsub(".", "-", amostras, fixed = TRUE)      # fixed = TRUE: ponto literal
+#&gt; [1] "TCGA-OR-A5J1-01" "TCGA-OR-A5J2-01"
+
+match(c("FMR1", "APOE"), expr$gene)         # posição de cada um na tabela
+#&gt; [1] 5 6</code></pre></div>
+<table class="tab">
+  <thead><tr><th>Padrão</th><th>Significado</th><th>Padrão</th><th>Significado</th></tr></thead>
+  <tbody>
+    <tr><td><code>^</code></td><td>início da string</td><td><code>$</code></td><td>fim da string</td></tr>
+    <tr><td><code>.</code></td><td>qualquer caractere</td><td><code>[ACGT]</code></td><td>um dos caracteres</td></tr>
+    <tr><td><code>[0-9]</code></td><td>um dígito</td><td><code>+</code>, <code>*</code>, <code>?</code></td><td>1 ou mais, 0 ou mais, 0 ou 1</td></tr>
+    <tr><td><code>A|B</code></td><td>A ou B</td><td><code>\\.</code></td><td>ponto literal (escapado)</td></tr>
+  </tbody>
+</table>
+
+<h2 id="combinar">14. Juntando e reorganizando tabelas</h2>
+<p><code>rbind()</code> empilha linhas (mesmas colunas), <code>cbind()</code> lado a lado (mesmo número de linhas) e <code>merge()</code> cruza duas tabelas por uma coluna em comum, como um JOIN de banco de dados.</p>
+<div class="bloco"><button class="copiar" type="button">Copiar</button><pre><code class="r">anot &lt;- data.frame(
+  gene   = c("SHANK3", "NRXN1", "NLGN3", "MECP2", "FMR1", "APOE", "SNCA", "SOD1", "PSEN1"),
+  doenca = c("TEA", "TEA", "TEA", "Rett/TEA", "X-frágil/TEA",
+             "Alzheimer", "Parkinson", "ELA", "Alzheimer")
+)
+
+juntos &lt;- merge(expr, anot, by = "gene")              # só genes presentes nas duas
+nrow(juntos)
+#&gt; [1] 8
+todos  &lt;- merge(expr, anot, by = "gene", all = TRUE)  # todos; PSEN1 fica com NA
+nrow(todos)
+#&gt; [1] 9
+
+# Quando a coluna-chave tem nomes diferentes nas duas tabelas
+# merge(tab1, tab2, by.x = "symbol", by.y = "gene")
+
+novo_gene &lt;- data.frame(gene = "CHD8", cromossomo = "14",
+                        controle_1 = 6.0, controle_2 = 6.2, caso_1 = 4.9, caso_2 = 5.1)
+expr2 &lt;- rbind(expr[, 1:6], novo_gene)
+
+# Transpor: t() devolve uma MATRIZ, converta se precisar de data frame
+expr_t &lt;- as.data.frame(t(expr[, 3:6]))</code></pre></div>
+<div class="atencao"><strong>Atenção.</strong> <code>merge()</code> reordena as linhas pela coluna-chave. Se a ordem importa, reordene depois com <code>order()</code>.</div>
+
+<h2 id="loops">15. Laços: for e a família apply</h2>
+<p>O laço <code>for</code> existe e é perfeitamente válido. Em R, porém, prefira primeiro uma operação vetorizada e, quando não houver, as funções da família <code>apply</code>, que deixam o código mais curto e expressivo.</p>
+<div class="bloco"><button class="copiar" type="button">Copiar</button><pre><code class="r">for (g in expr$gene[1:3]) {
+  print(paste("Analisando", g))
+}
+
+# Use seq_along() para percorrer índices com segurança (funciona com vetor vazio)
+resultado &lt;- numeric(nrow(expr))          # pré-aloque o vetor de saída
+for (i in seq_along(resultado)) {
+  resultado[i] &lt;- max(expr[i, 3:6])
+}</code></pre></div>
+
+<h3>apply(): linhas ou colunas de uma tabela</h3>
+<p><code>apply(X, MARGIN, FUN)</code> aplica uma função a cada linha (<code>MARGIN = 1</code>) ou coluna (<code>MARGIN = 2</code>).</p>
+<div class="bloco"><button class="copiar" type="button">Copiar</button><pre><code class="r">num &lt;- expr[, 3:6]                       # SÓ as colunas numéricas
+apply(num, 1, sd)                        # desvio padrão de cada gene
+apply(num, 2, median)                    # mediana de cada amostra
+
+# Atalhos otimizados para os casos mais comuns
+rowMeans(num); colMeans(num); rowSums(num); colSums(num)
+
+# Funções anônimas e argumentos extras
+apply(num, 1, function(v) max(v) - min(v))
+apply(num, 1, quantile, probs = 0.9)     # probs é repassado para quantile()</code></pre></div>
+<div class="atencao"><strong>Atenção.</strong> <code>apply()</code> converte o data frame em matriz antes de trabalhar. Se houver qualquer coluna de texto (como <code>gene</code>), <em>tudo</em> vira texto e cálculos falham ou dão resultados estranhos. Selecione as colunas numéricas antes.</div>
+
+<h3>tapply(): resumo por grupo</h3>
+<div class="bloco"><button class="copiar" type="button">Copiar</button><pre><code class="r">tapply(expr$caso_1, expr$cromossomo, mean)
+tapply(expr$caso_1, expr$cromossomo, length)
+
+# Dois fatores de agrupamento produzem uma tabela cruzada
+clin &lt;- data.frame(idade = c(5, 7, 4, 9, 6, 8),
+                   sexo  = c("M", "F", "M", "M", "F", "F"),
+                   grupo = c("TEA", "TEA", "TD", "TEA", "TD", "TD"))
+tapply(clin$idade, list(clin$sexo, clin$grupo), mean)</code></pre></div>
+
+<h3>lapply(), sapply() e vapply(): listas e vetores</h3>
+<p><code>lapply()</code> sempre devolve uma lista; <code>sapply()</code> tenta simplificar para vetor ou matriz; <code>vapply()</code> é como <code>sapply()</code>, mas você declara o tipo de saída (mais seguro em funções e pacotes).</p>
+<div class="bloco"><button class="copiar" type="button">Copiar</button><pre><code class="r">amostras &lt;- list(controle = c(5.2, 5.5, 5.1), caso = c(3.1, 3.4, 3.0, 3.6))
+lapply(amostras, mean)                   # lista
+sapply(amostras, mean)                   # vetor nomeado
+#&gt; controle     caso
+#&gt; 5.266667 3.275000
+sapply(amostras, range)                  # matriz 2 x 2
+vapply(amostras, length, FUN.VALUE = integer(1))
+
+# Ler vários arquivos de uma vez
+# arquivos &lt;- list.files("dados", pattern = "\\.tsv$", full.names = TRUE)
+# tabelas  &lt;- lapply(arquivos, read.delim)
+# tudo     &lt;- do.call(rbind, tabelas)</code></pre></div>
+
+<h2 id="funcoes-proprias">16. Escrevendo suas próprias funções</h2>
+<p>Sempre que você copia e cola o mesmo bloco de código mais de duas vezes, transforme-o em função. Uma função tem argumentos (com ou sem valor padrão), um corpo e devolve o valor da última expressão (ou o que estiver em <code>return()</code>).</p>
+<div class="bloco"><button class="copiar" type="button">Copiar</button><pre><code class="r">log2fc &lt;- function(caso, controle, pseudo = 0) {
+  if (!is.numeric(caso) || !is.numeric(controle)) {
+    stop("caso e controle precisam ser numéricos")
+  }
+  if (length(caso) != length(controle)) {
+    warning("vetores com tamanhos diferentes; haverá reciclagem")
+  }
+  log2((caso + pseudo) / (controle + pseudo))
+}
+
+log2fc(c(80, 10), c(20, 40))
+#&gt; [1]  2 -2
+log2fc(c(0, 10), c(5, 0), pseudo = 1)     # pseudocontagem evita log de 0</code></pre></div>
+
+<h3>Funções com apply e funções anônimas</h3>
+<div class="bloco"><button class="copiar" type="button">Copiar</button><pre><code class="r">cv &lt;- function(v, na.rm = TRUE) sd(v, na.rm = na.rm) / mean(v, na.rm = na.rm)
+apply(num, 1, cv)                         # coeficiente de variação por gene
+
+# Função anônima, escrita direto no apply
+apply(num, 1, function(v) mean(v[3:4]) - mean(v[1:2]))
+# Sintaxe curta (R &gt;= 4.1): \(v) equivale a function(v)
+apply(num, 1, \(v) mean(v[3:4]) - mean(v[1:2]))</code></pre></div>
+<div class="dica"><strong>Boas práticas.</strong> Valide as entradas com <code>stop()</code> no começo; dê nomes de verbo (<code>normalizar_cpm</code>, <code>filtrar_baixa_expressao</code>); faça cada função ter uma tarefa; e não dependa de variáveis globais: tudo que a função usa deve entrar pelos argumentos.</div>
+
+<h2 id="pacotes">17. Pacotes: CRAN e Bioconductor</h2>
+<p>Pacotes ampliam o R com funções e dados. Os dois grandes repositórios são o <a href="https://cran.r-project.org/web/packages/">CRAN</a> (uso geral) e o <a href="https://bioconductor.org">Bioconductor</a> (genômica e biologia molecular: DESeq2, edgeR, limma, GenomicRanges, VariantAnnotation...).</p>
+<div class="bloco"><button class="copiar" type="button">Copiar</button><pre><code class="r"># CRAN
+install.packages("pheatmap")
+install.packages(c("tidyverse", "RColorBrewer"))
+
+# Bioconductor (o antigo biocLite() foi substituído pelo BiocManager)
+install.packages("BiocManager")
+BiocManager::install("DESeq2")
+
+# Carregar para usar (a cada nova sessão)
+library(pheatmap)
+
+# Usar uma função sem carregar o pacote inteiro
+stringr::str_detect("SHANK3", "^SH")
+
+# Documentação
+help(package = "pheatmap")
+vignette("DESeq2")
+browseVignettes("DESeq2")</code></pre></div>
+<div class="atencao"><strong>Conflitos de nomes.</strong> Ao carregar um pacote, o R avisa quando uma função "mascara" outra com o mesmo nome (por exemplo, <code>dplyr::filter()</code> mascara <code>stats::filter()</code>). Vale a função do pacote carregado por último. Use <code>pacote::funcao()</code> quando quiser ser explícito.</div>
+
+<h2 id="ex-parte2" class="exercicio-titulo">Exercícios · Parte 2</h2>
+<ol class="exercicios">
+  <li>Dado <code>v &lt;- c("NM_000546.6", "NM_001126112.3", "NR_046018.2")</code>, remova o sufixo de versão (<code>.6</code>, <code>.3</code>...) e identifique quais são transcritos codificantes (prefixo <code>NM_</code>).
+    <details><summary>Gabarito</summary>
+<div class="bloco"><button class="copiar" type="button">Copiar</button><pre><code class="r">v &lt;- c("NM_000546.6", "NM_001126112.3", "NR_046018.2")
+sem_versao &lt;- sub("\\.[0-9]+$", "", v)
+sem_versao
+#&gt; [1] "NM_000546"    "NM_001126112" "NR_046018"
+grepl("^NM_", v)
+#&gt; [1]  TRUE  TRUE FALSE</code></pre></div>
+    </details></li>
+  <li>Use <code>apply()</code> para calcular, para cada gene de <code>expr</code>, a diferença entre a média dos casos e a média dos controles. Ordene a tabela pelo resultado.
+    <details><summary>Gabarito</summary>
+<div class="bloco"><button class="copiar" type="button">Copiar</button><pre><code class="r">num &lt;- expr[, c("controle_1", "controle_2", "caso_1", "caso_2")]
+expr$dif &lt;- apply(num, 1, \(v) mean(v[3:4]) - mean(v[1:2]))
+expr[order(expr$dif), c("gene", "dif")]</code></pre></div>
+    </details></li>
+  <li>Escreva a função <code>classificar(fc, limiar = 1)</code> que devolve <code>"sobe"</code>, <code>"desce"</code> ou <code>"ns"</code> para cada valor de log2FC. Teste com <code>c(-2.1, 0.3, 3.3)</code>.
+    <details><summary>Gabarito</summary>
+<div class="bloco"><button class="copiar" type="button">Copiar</button><pre><code class="r">classificar &lt;- function(fc, limiar = 1) {
+  ifelse(fc &gt; limiar, "sobe", ifelse(fc &lt; -limiar, "desce", "ns"))
+}
+classificar(c(-2.1, 0.3, 3.3))
+#&gt; [1] "desce" "ns"    "sobe"</code></pre></div>
+    </details></li>
+  <li>Cruze <code>expr</code> com <code>anot</code> e conte quantos genes há por doença.
+    <details><summary>Gabarito</summary>
+<div class="bloco"><button class="copiar" type="button">Copiar</button><pre><code class="r">juntos &lt;- merge(expr, anot, by = "gene")
+table(juntos$doenca)</code></pre></div>
+    </details></li>
+</ol>
+
+<!-- ===================================================== -->
+<h1 class="parte graf" id="parte3">Parte 3 · Gráficos avançados no R base</h1>
+
+<h2 id="modelo-pintor">18. O modelo do pintor e as opções gerais</h2>
+<p>Os gráficos do R base seguem o <strong>modelo do pintor</strong>: cada comando pinta uma camada por cima da anterior, e o que foi pintado não pode ser apagado nem editado. Por isso a ordem importa: primeiro a função de alto nível que cria o gráfico (<code>plot</code>, <code>barplot</code>, <code>boxplot</code>, <code>hist</code>...), depois as camadas de baixo nível (<code>points</code>, <code>lines</code>, <code>text</code>, <code>legend</code>...).</p>
+<table class="tab">
+  <thead><tr><th>Argumento</th><th>Controla</th><th>Exemplo</th></tr></thead>
+  <tbody>
+    <tr><td><code>main</code>, <code>sub</code>, <code>xlab</code>, <code>ylab</code></td><td>títulos e rótulos</td><td><code>main = "Expressão de FMR1"</code></td></tr>
+    <tr><td><code>xlim</code>, <code>ylim</code></td><td>limites dos eixos</td><td><code>ylim = c(0, 12)</code></td></tr>
+    <tr><td><code>pch</code></td><td>símbolo do ponto (0 a 25)</td><td><code>pch = 19</code> (círculo cheio)</td></tr>
+    <tr><td><code>cex</code></td><td>tamanho relativo de pontos/texto</td><td><code>cex = 1.5</code></td></tr>
+    <tr><td><code>col</code></td><td>cor</td><td><code>col = "steelblue"</code></td></tr>
+    <tr><td><code>type</code></td><td>pontos, linhas ou ambos</td><td><code>type = "b"</code></td></tr>
+    <tr><td><code>lwd</code>, <code>lty</code></td><td>espessura e tipo de linha</td><td><code>lwd = 2, lty = 2</code></td></tr>
+    <tr><td><code>las</code></td><td>orientação dos rótulos dos eixos</td><td><code>las = 2</code> (perpendicular)</td></tr>
+  </tbody>
+</table>
+
+<h3>Opções específicas de cada gráfico</h3>
+<div class="bloco"><button class="copiar" type="button">Copiar</button><pre><code class="r">mat &lt;- as.matrix(expr[, 3:6])
+
+barplot(t(mat[1:4, ]), beside = TRUE, legend.text = TRUE,
+        args.legend = list(x = "topleft", cex = 0.7), las = 2)
+barplot(colMeans(mat), horiz = TRUE, las = 1)
+
+hist(rnorm(500, mean = 8), breaks = 25, probability = TRUE, col = "grey85")
+lines(density(rnorm(500, mean = 8)), lwd = 2)
+
+boxplot(mat, varwidth = TRUE, horizontal = TRUE, las = 1)
+
+stripchart(as.data.frame(mat), method = "jitter", vertical = TRUE,
+           pch = 19, col = "grey40", group.names = colnames(mat))
+
+# Muitos pontos? smoothScatter mostra densidade em vez de pontos sobrepostos
+x &lt;- rnorm(20000); y &lt;- x + rnorm(20000, sd = 0.5)
+smoothScatter(x, y, nbin = 128)</code></pre></div>
+
+<h3>par(): margens, fontes e vários painéis</h3>
+<p><code>par()</code> altera parâmetros que valem para os próximos gráficos. Ele devolve os valores antigos, o que permite restaurá-los.</p>
+<div class="bloco"><button class="copiar" type="button">Copiar</button><pre><code class="r">antigo &lt;- par(mfrow = c(1, 2),          # 1 linha, 2 colunas de painéis
+              mar = c(5, 4, 2, 1),      # margens: baixo, esquerda, cima, direita (linhas)
+              las = 1, family = "sans")
+boxplot(mat[, 1:2], main = "Controles")
+boxplot(mat[, 3:4], main = "Casos")
+par(antigo)                             # restaura
+
+# Painéis de tamanhos diferentes
+layout(matrix(c(1, 1, 2, 3), nrow = 2, byrow = TRUE))</code></pre></div>
+
+<h2 id="cores">19. Cores e paletas</h2>
+<div class="bloco"><button class="copiar" type="button">Copiar</button><pre><code class="r">colors()[1:10]                     # 657 cores com nome
+col_hex &lt;- "#1B9E77"               # cor em hexadecimal
+adjustcolor("tomato", alpha.f = 0.4)  # transparência, útil com muitos pontos
+
+# Paletas embutidas
+rainbow(5); heat.colors(5); terrain.colors(5); hcl.colors(5, "viridis")
+
+# RColorBrewer: paletas pensadas para dados (qualitativas, sequenciais, divergentes)
+library(RColorBrewer)
+display.brewer.all()
+cores &lt;- brewer.pal(8, "Set2")
+
+# Gradientes contínuos
+gradiente &lt;- colorRampPalette(c("navy", "white", "firebrick3"))
+gradiente(50)</code></pre></div>
+
+<h3>Colorindo por grupo e por valor</h3>
+<p>O truque para colorir por categoria é usar um fator como índice de um vetor de cores: cada nível vira um número inteiro (1, 2, 3...).</p>
+<div class="bloco"><button class="copiar" type="button">Copiar</button><pre><code class="r">expr$classe &lt;- factor(ifelse(expr$cromossomo == "X", "ligado ao X", "autossômico"))
+paleta &lt;- c("grey50", "darkorange")
+plot(expr$controle_1, expr$caso_1, pch = 19, cex = 1.4,
+     col = paleta[expr$classe])
+legend("topleft", legend = levels(expr$classe), col = paleta, pch = 19, bty = "n")
+
+# Mapear um valor contínuo para cores
+valor  &lt;- expr$caso_1 - expr$controle_1
+cores  &lt;- colorRampPalette(c("blue", "grey90", "red"))(100)
+indice &lt;- cut(valor, breaks = seq(-6, 6, length.out = 101), labels = FALSE)  # escala simétrica
+plot(expr$controle_1, expr$caso_1, pch = 19, cex = 2, col = cores[indice])
+
+# Dispersão colorida pela densidade de pontos
+plot(x, y, pch = 20, col = densCols(x, y))</code></pre></div>
+
+<h2 id="sobreposicoes">20. Sobreposições, eixos e legendas</h2>
+<p>Funções de baixo nível adicionam elementos a um gráfico existente.</p>
+<div class="bloco"><button class="copiar" type="button">Copiar</button><pre><code class="r">plot(expr$controle_1, expr$caso_1, pch = 19, xlim = c(4, 11), ylim = c(2, 11),
+     xlab = "Controle", ylab = "Caso", axes = FALSE)
+axis(side = 1, at = seq(4, 11, 1))          # eixo x personalizado
+axis(side = 2, las = 1)
+box()
+abline(a = 0, b = 1, lty = 2, col = "grey40")         # y = x
+abline(h = 5, v = 8, col = "grey80")                  # linhas horizontais/verticais
+segments(x0 = 9.1, y0 = 4, x1 = 9.1, y1 = 9.1, col = "red")   # distância de FMR1 à diagonal
+arrows(6, 10.5, 6.6, 9.9, length = 0.1)
+text(6, 10.7, "SNCA", pos = 3, cex = 0.8)
+mtext("Valores fictícios", side = 3, line = 0.5, adj = 1, cex = 0.8)
+polygon(c(4, 11, 11), c(4, 11, 2), col = adjustcolor("grey", 0.2), border = NA)
+legend("bottomright", legend = c("genes", "y = x"),
+       pch = c(19, NA), lty = c(NA, 2), bty = "n")</code></pre></div>
+
+<h3>Dois eixos y e desenho fora da área do gráfico</h3>
+<div class="bloco"><button class="copiar" type="button">Copiar</button><pre><code class="r">par(mar = c(5, 4, 4, 5))
+plot(1:8, expr$caso_1, type = "b", pch = 19, col = "steelblue",
+     xlab = "Gene", ylab = "Expressão (log2)", xaxt = "n")
+axis(1, at = 1:8, labels = expr$gene, las = 2, cex.axis = 0.8)
+par(new = TRUE)                                   # próximo plot por cima, sem limpar
+plot(1:8, 2^expr$caso_1, type = "l", col = "firebrick", axes = FALSE, xlab = "", ylab = "")
+axis(side = 4, col.axis = "firebrick")             # eixo secundário à direita
+mtext("Expressão (linear)", side = 4, line = 3, col = "firebrick")
+
+# xpd = NA permite desenhar na margem (ex.: legenda fora do gráfico)
+par(mar = c(5, 4, 2, 8))
+plot(expr$controle_1, expr$caso_1, pch = 19, col = paleta[expr$classe])
+legend("topright", inset = c(-0.35, 0), legend = levels(expr$classe),
+       col = paleta, pch = 19, xpd = NA, bty = "n")</code></pre></div>
+
+<h2 id="heatmap">21. Heatmaps com pheatmap</h2>
+<p>O pacote <code>pheatmap</code> desenha heatmaps com agrupamento hierárquico e anotações de linhas e colunas, um dos gráficos mais usados em transcriptômica.</p>
+<div class="bloco"><button class="copiar" type="button">Copiar</button><pre><code class="r">library(pheatmap)
+mat &lt;- as.matrix(expr[, c("controle_1", "controle_2", "caso_1", "caso_2")])
+rownames(mat) &lt;- expr$gene
+
+anot_col &lt;- data.frame(grupo = c("controle", "controle", "caso", "caso"),
+                       row.names = colnames(mat))
+
+pheatmap(mat,
+         scale = "row",                                  # z-score por gene
+         clustering_distance_rows = "correlation",
+         clustering_distance_cols = "euclidean",
+         annotation_col = anot_col,
+         color = colorRampPalette(c("navy", "white", "firebrick3"))(50),
+         border_color = NA,
+         show_rownames = TRUE, fontsize = 10,
+         main = "Genes de neurodesenvolvimento e neurodegeneração")
+
+# Salvar direto em arquivo
+pheatmap(mat, scale = "row", filename = "heatmap.png", width = 5, height = 6)</code></pre></div>
+<div class="dica"><strong>Outros pacotes úteis.</strong> <code>beanplot</code> e <code>vioplot</code> (distribuições), <code>ComplexHeatmap</code> (Bioconductor, heatmaps com várias camadas), <code>VennDiagram</code> e <code>UpSetR</code> (sobreposição de conjuntos de genes).</div>
+
+<h2 id="exportar">22. Exportando com qualidade de publicação</h2>
+<p>Cada formato tem um dispositivo gráfico. Use formatos vetoriais (PDF, SVG) sempre que possível; para formatos de imagem (PNG, TIFF), defina tamanho em unidades físicas e a resolução.</p>
+<div class="bloco"><button class="copiar" type="button">Copiar</button><pre><code class="r">pdf("figura1.pdf", width = 7, height = 5)          # polegadas
+svg("figura1.svg", width = 7, height = 5)
+png("figura1.png", width = 17, height = 12, units = "cm", res = 300)
+tiff("figura1.tiff", width = 17, height = 12, units = "cm", res = 600,
+     compression = "lzw")                          # muitas revistas pedem TIFF
+jpeg("figura1.jpg", width = 1600, height = 1200, quality = 95)
+
+# entre a abertura e o dev.off() vão os comandos do gráfico
+dev.off()</code></pre></div>
+
+<h2 id="ex-parte3" class="exercicio-titulo">Exercícios · Parte 3</h2>
+<ol class="exercicios">
+  <li>Faça dois painéis lado a lado: à esquerda um boxplot das 4 amostras (controles em cinza, casos em vermelho); à direita um histograma de todos os valores de expressão.
+    <details><summary>Gabarito</summary>
+<div class="bloco"><button class="copiar" type="button">Copiar</button><pre><code class="r">mat &lt;- as.matrix(expr[, c("controle_1", "controle_2", "caso_1", "caso_2")])
+antigo &lt;- par(mfrow = c(1, 2))
+boxplot(mat, col = rep(c("grey70", "tomato"), each = 2), las = 2)
+hist(mat, breaks = 10, main = "Todos os valores", xlab = "log2 expressão")
+par(antigo)</code></pre></div>
+    </details></li>
+  <li>Faça um "volcano" simplificado: no eixo x o log2FC (média dos casos menos média dos controles), no eixo y o valor absoluto do log2FC. Pinte de vermelho os genes com log2FC &gt; 1, de azul os com log2FC &lt; −1 e de cinza os demais; escreva o nome dos genes coloridos.
+    <details><summary>Gabarito</summary>
+<div class="bloco"><button class="copiar" type="button">Copiar</button><pre><code class="r">fc &lt;- rowMeans(expr[, c("caso_1", "caso_2")]) - rowMeans(expr[, c("controle_1", "controle_2")])
+cor_ponto &lt;- ifelse(fc &gt; 1, "red", ifelse(fc &lt; -1, "blue", "grey60"))
+plot(fc, abs(fc), pch = 19, col = cor_ponto, xlab = "log2FC", ylab = "|log2FC|")
+abline(v = c(-1, 1), lty = 2)
+destaque &lt;- abs(fc) &gt; 1
+text(fc[destaque], abs(fc)[destaque], expr$gene[destaque], pos = 3, cex = 0.8)</code></pre></div>
+    </details></li>
+</ol>
+<!-- ===================================================== -->
+<h1 class="parte avanc" id="parte4">Parte 4 · Avançado com tidyverse</h1>
+
+<h2 id="tidyverse-intro">23. O que é o tidyverse e o pipe</h2>
+<p>O <strong>tidyverse</strong> é uma coleção de pacotes com a mesma filosofia de design: <code>readr</code> (leitura), <code>dplyr</code> (manipulação), <code>tidyr</code> (reestruturação), <code>stringr</code> (texto), <code>forcats</code> (fatores), <code>purrr</code> (iteração) e <code>ggplot2</code> (gráficos). As funções recebem a tabela como primeiro argumento, referem-se às colunas pelo nome sem aspas e devolvem uma nova tabela, o que permite encadear etapas com o <strong>pipe</strong>.</p>
+<div class="bloco"><button class="copiar" type="button">Copiar</button><pre><code class="r">install.packages("tidyverse")
+library(tidyverse)
+
+# O pipe passa o resultado da esquerda como 1º argumento da função à direita
+# x |&gt; f(y)   é o mesmo que   f(x, y)
+c(1, 4, 9) |&gt; sqrt() |&gt; sum()
+#&gt; [1] 6
+
+# |&gt;  é o pipe nativo (R &gt;= 4.1); %&gt;% é o pipe do pacote magrittr. Ambos funcionam aqui.
+
+expr_tb &lt;- as_tibble(expr[, 1:6])   # tibble = data frame "moderno"
+expr_tb</code></pre></div>
+<p>Um <strong>tibble</strong> é um data frame com impressão mais informativa (mostra o tipo de cada coluna e só as primeiras linhas) e sem conversões silenciosas, como nomes de linhas ou alteração de nomes de colunas.</p>
+
+<h2 id="readr">24. Lendo arquivos com readr</h2>
+<div class="bloco"><button class="copiar" type="button">Copiar</button><pre><code class="r">write_tsv(expr_tb, "expr.tsv")              # salva para o exemplo
+expr_tb &lt;- read_tsv("expr.tsv")             # TSV
+# read_csv("arq.csv"); read_csv2("arq_br.csv"); read_delim("arq.txt", delim = "|")
+# read_fwf() para arquivos de largura fixa
+# readxl::read_excel("planilha.xlsx", sheet = 2) para Excel</code></pre></div>
+<p>O <code>readr</code> adivinha o tipo de cada coluna olhando as primeiras linhas e informa o que decidiu. Quando a adivinhação erra (por exemplo, cromossomos 1 a 22 lidos como número porque o X só aparece no fim do arquivo), declare os tipos.</p>
+<div class="bloco"><button class="copiar" type="button">Copiar</button><pre><code class="r">expr_tb &lt;- read_tsv("expr.tsv",
+                    col_types = cols(gene = col_character(),
+                                     cromossomo = col_character(),
+                                     .default = col_double()))
+
+problems(expr_tb)                            # linhas que não puderam ser convertidas
+
+# Pular linhas de cabeçalho e ignorar comentários
+# read_tsv("saida_ferramenta.txt", skip = 3)
+# Corpo de um VCF: ignora as linhas de meta-informação "##" e mantém o "#CHROM"
+# vcf &lt;- read_tsv("amostra.vcf", comment = "##")</code></pre></div>
+
+<h2 id="dplyr-basico">25. Selecionar, filtrar e ordenar</h2>
+<table class="tab">
+  <thead><tr><th>Função</th><th>O que faz</th><th>Equivalente no R base</th></tr></thead>
+  <tbody>
+    <tr><td><code>select()</code></td><td>escolhe colunas</td><td><code>df[, c("a","b")]</code></td></tr>
+    <tr><td><code>filter()</code></td><td>escolhe linhas por condição</td><td><code>df[df$a &gt; 1, ]</code></td></tr>
+    <tr><td><code>slice()</code></td><td>escolhe linhas por posição</td><td><code>df[1:3, ]</code></td></tr>
+    <tr><td><code>arrange()</code></td><td>ordena linhas</td><td><code>df[order(df$a), ]</code></td></tr>
+    <tr><td><code>distinct()</code></td><td>remove linhas duplicadas</td><td><code>unique(df)</code></td></tr>
+  </tbody>
+</table>
+<div class="bloco"><button class="copiar" type="button">Copiar</button><pre><code class="r">expr_tb |&gt; select(gene, caso_1, caso_2)
+expr_tb |&gt; select(-cromossomo)                     # todas menos cromossomo
+expr_tb |&gt; select(gene, starts_with("controle"))   # auxiliares de seleção
+expr_tb |&gt; select(gene, ends_with("_1"))
+expr_tb |&gt; select(gene, contains("aso"))
+expr_tb |&gt; select(gene, matches("^(caso|controle)_[0-9]$"))   # regex
+
+expr_tb |&gt; filter(cromossomo == "X", caso_1 &gt; 5)   # vírgula = E
+expr_tb |&gt; filter(cromossomo == "X" | caso_1 &gt; 9)  # OU
+expr_tb |&gt; filter(gene %in% c("SHANK3", "NRXN1", "NLGN3"))
+expr_tb |&gt; filter(str_detect(gene, "^N"))          # stringr: busca por padrão
+expr_tb |&gt; filter(!str_detect(gene, "1$"))         # genes que NÃO terminam em 1
+
+expr_tb |&gt; arrange(desc(caso_1))                   # decrescente
+expr_tb |&gt; arrange(cromossomo, caso_1)
+expr_tb |&gt; slice(1:3)
+expr_tb |&gt; slice_max(caso_1, n = 3)                # os 3 maiores
+expr_tb |&gt; distinct(cromossomo)
+expr_tb |&gt; distinct(cromossomo, .keep_all = TRUE)  # 1ª linha de cada cromossomo</code></pre></div>
+
+<h3>Lidando com NA e transformações dentro do filtro</h3>
+<div class="bloco"><button class="copiar" type="button">Copiar</button><pre><code class="r">pacientes &lt;- tibble(id = c("P1", "P2", "P3", "P4"),
+                    idade_diag = c(3, NA, 5, 4),
+                    QI = c(85, 70, NA, 102))
+
+pacientes |&gt; filter(!is.na(QI))
+pacientes |&gt; filter(abs(QI - 100) &gt; 15)            # transformações valem dentro do filter
+pacientes |&gt; mutate(idade_diag = replace_na(idade_diag, 0))
+pacientes |&gt; drop_na()                             # remove linhas com qualquer NA</code></pre></div>
+
+<h2 id="tidy-data">26. Dados "tidy": pivot_longer e pivot_wider</h2>
+<p>Dados <strong>tidy</strong> seguem três regras: cada variável em uma coluna, cada observação em uma linha, cada valor em uma célula. A tabela <code>expr_tb</code> está no formato <em>largo</em>: a informação "grupo" e "réplica" está escondida nos nomes das colunas. Para analisar e plotar por grupo, ela precisa ir para o formato <em>longo</em>.</p>
+<div class="bloco"><button class="copiar" type="button">Copiar</button><pre><code class="r">longo &lt;- expr_tb |&gt;
+  pivot_longer(cols = controle_1:caso_2,
+               names_to = "amostra",
+               values_to = "expressao") |&gt;
+  separate(amostra, into = c("grupo", "replica"), sep = "_", convert = TRUE)
+
+longo |&gt; head(4)
+#&gt; # A tibble: 4 × 5
+#&gt;   gene   cromossomo grupo    replica expressao
+#&gt;   &lt;chr&gt;  &lt;chr&gt;      &lt;chr&gt;      &lt;int&gt;     &lt;dbl&gt;
+#&gt; 1 SHANK3 22         controle       1       5.2
+#&gt; 2 SHANK3 22         controle       2       5.5
+#&gt; 3 SHANK3 22         caso           1       3.1
+#&gt; 4 SHANK3 22         caso           2       3.4
+
+# Caminho inverso: de longo para largo
+longo |&gt;
+  unite("amostra", grupo, replica, sep = "_") |&gt;
+  pivot_wider(names_from = amostra, values_from = expressao)</code></pre></div>
+<div class="dica"><strong>Nota de versão.</strong> Em versões recentes do <code>tidyr</code>, <code>separate()</code> foi marcada como "superada" (continua funcionando) e as alternativas recomendadas são <code>separate_wider_delim()</code> e <code>separate_wider_regex()</code>. Exemplo: <code>separate_wider_delim(amostra, delim = "_", names = c("grupo", "replica"))</code>.</div>
+
+<h2 id="mutate">27. Criando e modificando colunas</h2>
+<div class="bloco"><button class="copiar" type="button">Copiar</button><pre><code class="r">expr_tb |&gt;
+  mutate(media_controle = (controle_1 + controle_2) / 2,
+         media_caso     = (caso_1 + caso_2) / 2,
+         log2fc         = media_caso - media_controle,   # usa colunas recém-criadas
+         ligado_X       = if_else(cromossomo == "X", "sim", "não"),
+         efeito = case_when(
+           log2fc &gt;  1 ~ "sobe",
+           log2fc &lt; -1 ~ "desce",
+           TRUE        ~ "ns"          # "todo o resto"; no dplyr &gt;= 1.1 pode usar .default = "ns"
+         ))
+
+# Somar por linha com várias colunas: rowwise() ou rowMeans() dentro de mutate
+expr_tb |&gt; mutate(media_geral = rowMeans(pick(controle_1:caso_2)))   # pick(): dplyr &gt;= 1.1
+
+# Aplicar a mesma transformação em várias colunas
+expr_tb |&gt; mutate(across(controle_1:caso_2, \(x) 2^x))   # volta para escala linear
+
+# Adicionar linhas e colunas
+expr_tb |&gt; add_row(gene = "CHD8", cromossomo = "14",
+                   controle_1 = 6.0, controle_2 = 6.2, caso_1 = 4.9, caso_2 = 5.1)
+expr_tb |&gt; add_column(fonte = "SFARI", .after = "gene")
+expr_tb |&gt; rename(simbolo = gene)</code></pre></div>
+
+<h2 id="group-by">28. Agrupando e resumindo</h2>
+<p><code>group_by()</code> não muda a tabela visualmente: ele marca grupos, e as funções seguintes (principalmente <code>summarise()</code>) passam a trabalhar grupo a grupo.</p>
+<div class="bloco"><button class="copiar" type="button">Copiar</button><pre><code class="r">longo |&gt;
+  group_by(grupo) |&gt;
+  summarise(n = n(),
+            media = mean(expressao),
+            dp = sd(expressao),
+            mediana = median(expressao))
+
+expr_tb |&gt; count(cromossomo, sort = TRUE)
+#&gt; # A tibble: 6 × 2
+#&gt;   cromossomo     n
+#&gt;   &lt;chr&gt;      &lt;int&gt;
+#&gt; 1 X              3
+#&gt; 2 19             1
+#&gt; 3 2              1
+#&gt; 4 21             1
+#&gt; 5 22             1
+#&gt; 6 4              1
+
+# Fluxo completo: do formato longo até a tabela de resultados
+resumo &lt;- longo |&gt;
+  group_by(gene, grupo) |&gt;
+  summarise(media = mean(expressao), .groups = "drop") |&gt;
+  pivot_wider(names_from = grupo, values_from = media) |&gt;
+  mutate(log2fc = caso - controle,
+         efeito = case_when(log2fc &gt; 1 ~ "sobe",
+                            log2fc &lt; -1 ~ "desce",
+                            TRUE ~ "ns")) |&gt;
+  arrange(log2fc)
+resumo</code></pre></div>
+<p class="legenda">Resultado esperado de <code>resumo</code> (valores arredondados):</p>
+<table class="tab resultado">
+  <thead><tr><th>gene</th><th>caso</th><th>controle</th><th>log2fc</th><th>efeito</th></tr></thead>
+  <tbody>
+    <tr><td>FMR1</td><td>4.20</td><td>8.90</td><td>−4.70</td><td>desce</td></tr>
+    <tr><td>SHANK3</td><td>3.25</td><td>5.35</td><td>−2.10</td><td>desce</td></tr>
+    <tr><td>MECP2</td><td>7.10</td><td>8.15</td><td>−1.05</td><td>desce</td></tr>
+    <tr><td>NRXN1</td><td>6.05</td><td>6.95</td><td>−0.90</td><td>ns</td></tr>
+    <tr><td>APOE</td><td>10.00</td><td>10.35</td><td>−0.35</td><td>ns</td></tr>
+    <tr><td>NLGN3</td><td>5.90</td><td>6.20</td><td>−0.30</td><td>ns</td></tr>
+    <tr><td>SOD1</td><td>8.05</td><td>7.55</td><td>0.50</td><td>ns</td></tr>
+    <tr><td>SNCA</td><td>10.05</td><td>6.75</td><td>3.30</td><td>sobe</td></tr>
+  </tbody>
+</table>
+<div class="atencao"><strong>Atenção.</strong> Depois de <code>group_by()</code>, a tabela continua agrupada até você chamar <code>ungroup()</code> (ou usar <code>.groups = "drop"</code> no <code>summarise()</code>). Esquecer isso faz <code>mutate()</code> e <code>slice()</code> posteriores agirem por grupo sem você perceber.</div>
+
+<h2 id="joins">29. Juntando tabelas</h2>
+<table class="tab">
+  <thead><tr><th>Função</th><th>Mantém</th></tr></thead>
+  <tbody>
+    <tr><td><code>left_join(x, y)</code></td><td>todas as linhas de x (o mais usado: "anotar" x com y)</td></tr>
+    <tr><td><code>right_join(x, y)</code></td><td>todas as linhas de y</td></tr>
+    <tr><td><code>inner_join(x, y)</code></td><td>só as chaves presentes nas duas</td></tr>
+    <tr><td><code>full_join(x, y)</code></td><td>todas as linhas das duas</td></tr>
+    <tr><td><code>anti_join(x, y)</code></td><td>linhas de x <em>sem</em> correspondência em y (ótimo para achar o que falta)</td></tr>
+    <tr><td><code>semi_join(x, y)</code></td><td>linhas de x <em>com</em> correspondência em y, sem trazer colunas</td></tr>
+  </tbody>
+</table>
+<div class="bloco"><button class="copiar" type="button">Copiar</button><pre><code class="r">anot_tb &lt;- as_tibble(anot)
+
+resumo |&gt; left_join(anot_tb, by = "gene")
+anot_tb |&gt; anti_join(resumo, by = "gene")       # PSEN1: anotado, mas sem expressão
+#&gt; # A tibble: 1 × 2
+#&gt;   gene  doenca
+#&gt;   &lt;chr&gt; &lt;chr&gt;
+#&gt; 1 PSEN1 Alzheimer
+
+# Chaves com nomes diferentes
+# variantes |&gt; left_join(genes, by = join_by(symbol == gene))
+
+# Empilhar tabelas com as mesmas colunas (ex.: um arquivo por amostra)
+bind_rows(lote1 = expr_tb[1:4, ], lote2 = expr_tb[5:8, ], .id = "lote")</code></pre></div>
+
+<h2 id="funcoes-tidy">30. Funções próprias com o tidyverse</h2>
+<p>Dentro de uma função, nomes de colunas passados como argumento precisam ser "abraçados" com <code>{{ }}</code> (curly-curly), para que o dplyr entenda que é uma coluna da tabela e não uma variável.</p>
+<div class="bloco"><button class="copiar" type="button">Copiar</button><pre><code class="r">resumir_por &lt;- function(dados, grupo, valor) {
+  dados |&gt;
+    group_by({{ grupo }}) |&gt;
+    summarise(n = n(),
+              media = mean({{ valor }}, na.rm = TRUE),
+              dp = sd({{ valor }}, na.rm = TRUE),
+              .groups = "drop")
+}
+
+resumir_por(longo, grupo, expressao)
+resumir_por(longo, gene, expressao)
+resumir_por(longo, cromossomo, expressao)
+
+# Iteração no estilo tidyverse com purrr
+map_dbl(expr_tb |&gt; select(controle_1:caso_2), median)</code></pre></div>
+
+<h2 id="ggplot2">31. Gráficos com ggplot2 (introdução)</h2>
+<p>O <code>ggplot2</code> implementa a "gramática dos gráficos": você declara os <strong>dados</strong>, o <strong>mapeamento estético</strong> (que coluna vai no x, no y, na cor...) e as <strong>camadas geométricas</strong>. Ele trabalha melhor com dados no formato longo, e é por isso que <code>pivot_longer()</code> aparece tanto.</p>
+<div class="bloco"><button class="copiar" type="button">Copiar</button><pre><code class="r">ggplot(longo, aes(x = grupo, y = expressao, fill = grupo)) +
+  geom_boxplot(alpha = 0.6, outlier.shape = NA) +
+  geom_jitter(width = 0.1, size = 2) +
+  facet_wrap(~ gene, scales = "free_y", nrow = 2) +
+  scale_fill_manual(values = c(controle = "grey60", caso = "tomato")) +
+  labs(x = NULL, y = "log2 expressão", title = "Expressão por gene") +
+  theme_bw() +
+  theme(legend.position = "none")
+
+ggsave("expressao_por_gene.png", width = 10, height = 5, dpi = 300)
+
+# Volcano simplificado a partir de 'resumo'
+ggplot(resumo, aes(log2fc, abs(log2fc), colour = efeito, label = gene)) +
+  geom_point(size = 3) +
+  geom_text(vjust = -0.8, size = 3) +
+  geom_vline(xintercept = c(-1, 1), linetype = "dashed") +
+  scale_colour_manual(values = c(desce = "blue", ns = "grey60", sobe = "red")) +
+  theme_minimal()</code></pre></div>
+
+<h2 id="ex-parte4" class="exercicio-titulo">Exercícios · Parte 4</h2>
+<ol class="exercicios">
+  <li>A partir de <code>longo</code>, calcule a média de expressão por <code>grupo</code> e <code>replica</code> e deixe o resultado em formato largo (uma coluna por réplica).
+    <details><summary>Gabarito</summary>
+<div class="bloco"><button class="copiar" type="button">Copiar</button><pre><code class="r">longo |&gt;
+  group_by(grupo, replica) |&gt;
+  summarise(media = mean(expressao), .groups = "drop") |&gt;
+  pivot_wider(names_from = replica, values_from = media, names_prefix = "rep_")</code></pre></div>
+    </details></li>
+  <li>Anote <code>resumo</code> com a doença de <code>anot_tb</code> e mostre apenas os genes com efeito diferente de "ns", ordenados pelo valor absoluto do log2FC (maior primeiro).
+    <details><summary>Gabarito</summary>
+<div class="bloco"><button class="copiar" type="button">Copiar</button><pre><code class="r">resumo |&gt;
+  left_join(anot_tb, by = "gene") |&gt;
+  filter(efeito != "ns") |&gt;
+  arrange(desc(abs(log2fc))) |&gt;
+  select(gene, doenca, log2fc, efeito)</code></pre></div>
+    </details></li>
+  <li>Escreva <code>top_n_genes(dados, coluna, n = 3)</code> que devolve os <code>n</code> genes com maior valor na coluna escolhida. Teste com <code>expr_tb</code> e <code>caso_1</code>.
+    <details><summary>Gabarito</summary>
+<div class="bloco"><button class="copiar" type="button">Copiar</button><pre><code class="r">top_n_genes &lt;- function(dados, coluna, n = 3) {
+  dados |&gt;
+    slice_max({{ coluna }}, n = n) |&gt;
+    select(gene, {{ coluna }})
+}
+top_n_genes(expr_tb, caso_1)
+# APOE (10.1), SNCA (9.8), SOD1 (7.9)</code></pre></div>
+    </details></li>
+</ol>
+
+<!-- ===================================================== -->
+<h1 class="parte repro" id="parte5">Parte 5 · Reprodutibilidade e próximos passos</h1>
+
+<h2 id="scripts">32. Scripts limpos e reprodutíveis</h2>
+<p>O console é para experimentar; o <strong>script</strong> (.R) é o registro oficial da análise. Uma análise reprodutível roda do começo ao fim, em uma sessão limpa, e chega ao mesmo resultado.</p>
+<ul>
+  <li>Trabalhe dentro de um <strong>Project</strong> do RStudio e use caminhos relativos (<code>"dados/clinical.txt"</code>).</li>
+  <li>Comece o script carregando todos os pacotes e lendo os dados; nunca dependa de objetos criados "à mão" no console.</li>
+  <li>Teste periodicamente reiniciando o R (<em>Session → Restart R</em>, ou <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F10</kbd>) e rodando o script inteiro. <code>rm(list = ls())</code> limpa os objetos, mas não descarrega pacotes nem opções; reiniciar é mais confiável.</li>
+  <li>Desative a opção de salvar o <code>.RData</code> ao sair (<em>Tools → Global Options → General</em>).</li>
+  <li>Fixe a semente de números aleatórios com <code>set.seed(42)</code> antes de amostragens, permutações e simulações.</li>
+  <li>Registre as versões com <code>sessionInfo()</code> e, em projetos longos, use o pacote <code>renv</code> para congelar as versões dos pacotes.</li>
+</ul>
+
+<h2 id="notebooks">33. Documentando com R Markdown e Quarto</h2>
+<p>Comentários com <code>#</code> explicam código, mas não registram resultados. <strong>Notebooks</strong> (R Markdown <code>.Rmd</code> ou Quarto <code>.qmd</code>) misturam texto, código e saídas (tabelas e figuras) em um único documento que é renderizado para HTML, PDF ou Word.</p>
+<pre class="codigo-bruto"><code>---
+title: "Análise de expressão: genes de neurodesenvolvimento"
+author: "Seu nome"
+format: html
+---
+
+## Leitura dos dados
+
+&#96;&#96;&#96;{r}
+#| message: false
+library(tidyverse)
+expr_tb &lt;- read_tsv("expr.tsv")
+&#96;&#96;&#96;
+
+## Figura 1
+
+&#96;&#96;&#96;{r}
+#| fig-width: 8
+#| fig-height: 4
+#| echo: false
+ggplot(longo, aes(grupo, expressao)) + geom_boxplot()
+&#96;&#96;&#96;</code></pre>
+<table class="tab">
+  <thead><tr><th>Opção de chunk</th><th>Efeito</th></tr></thead>
+  <tbody>
+    <tr><td><code>echo: false</code></td><td>esconde o código, mostra o resultado</td></tr>
+    <tr><td><code>eval: false</code></td><td>mostra o código sem executar</td></tr>
+    <tr><td><code>message: false</code>, <code>warning: false</code></td><td>oculta mensagens e avisos</td></tr>
+    <tr><td><code>error: true</code></td><td>continua renderizando mesmo se o chunk der erro</td></tr>
+    <tr><td><code>fig-width</code>, <code>fig-height</code></td><td>tamanho da figura (no R Markdown: <code>fig.width</code>, <code>fig.height</code>)</td></tr>
+  </tbody>
+</table>
+<div class="atencao"><strong>Diferenças em notebooks.</strong> O diretório de trabalho é a pasta onde está o arquivo <code>.Rmd</code>/<code>.qmd</code>, e um <code>setwd()</code> dentro de um chunk não vale para os seguintes. Cada gráfico base precisa ser construído inteiro dentro de um mesmo chunk (o <code>plot()</code> e o <code>abline()</code> juntos), e configurações de <code>par()</code> também valem só para o chunk.</div>
+
+<h2 id="erros">34. Erros, depuração e desempenho</h2>
+<div class="bloco"><button class="copiar" type="button">Copiar</button><pre><code class="r"># Capturar erros sem interromper um laço longo
+resultado &lt;- tryCatch(
+  log("dez"),
+  error = function(e) {
+    message("Falhou: ", conditionMessage(e))
+    NA
+  }
+)
+
+traceback()        # logo após um erro: mostra a cadeia de chamadas
+# browser()        # coloque dentro de uma função para pausar e inspecionar
+# debugonce(minha_funcao)
+
+# Medir tempo: vetorização costuma ganhar de laços
+x &lt;- runif(1e6)
+system.time({ s &lt;- 0; for (v in x) s &lt;- s + v })
+system.time(sum(x))</code></pre></div>
+<div class="dica"><strong>Regras de bolso de desempenho.</strong> (1) Prefira operações vetorizadas e funções como <code>rowMeans()</code>; (2) se precisar de laço, pré-aloque o resultado (<code>numeric(n)</code>, <code>vector("list", n)</code>) em vez de crescer o objeto com <code>c()</code>; (3) para tabelas de milhões de linhas, conheça <code>data.table</code> e <code>arrow</code>.</div>
+
+<h2 id="proximos">35. Para onde ir depois</h2>
+<ul>
+  <li><strong>Estatística no R:</strong> <code>t.test()</code>, <code>wilcox.test()</code>, <code>lm()</code>, <code>glm()</code>, correção de múltiplos testes com <code>p.adjust(p, method = "BH")</code>.</li>
+  <li><strong>Bioconductor:</strong> objetos <code>SummarizedExperiment</code> e <code>GRanges</code>; expressão diferencial com <code>DESeq2</code>, <code>edgeR</code> e <code>limma</code>; variantes com <code>VariantAnnotation</code>; enriquecimento com <code>clusterProfiler</code>.</li>
+  <li><strong>Programação:</strong> ambientes e escopo, programação funcional com <code>purrr</code>, orientação a objetos (S3, S4, R6) e criação de pacotes com <code>usethis</code> e <code>devtools</code>.</li>
+  <li><strong>Comunicação:</strong> Quarto (documentos, slides, sites e livros) e Shiny (aplicativos interativos).</li>
+</ul>
+
+<!-- ===================================================== -->
+<h1 class="parte refs" id="referencias">Referências</h1>
+<p>Este guia foi organizado a partir da sequência de conteúdos dos cursos de R do <strong>Babraham Bioinformatics</strong> (Babraham Institute, Cambridge, Reino Unido). Os exemplos, textos e dados fictícios deste documento são originais; os materiais abaixo são distribuídos sob licença Creative Commons Attribution-NonCommercial-ShareAlike 2.0 UK.</p>
+<ol class="referencias">
+  <li id="ref1">BIGGINS, Laura; ANDREWS, Simon. <strong>Introduction to R</strong>. Versão 2018-09. Cambridge: Babraham Bioinformatics, 2018. Apostila de curso. Disponível em: <a href="https://www.bioinformatics.babraham.ac.uk/training/Introduction_to_R/Introduction%20to%20R%20course%20booklet.pdf">https://www.bioinformatics.babraham.ac.uk/training/Introduction_to_R/Introduction%20to%20R%20course%20booklet.pdf</a>. Acesso em: 7 dez. 2026. <span class="uso">Base da Parte 1.</span></li>
+  <li id="ref2">ANDREWS, Simon. <strong>Advanced R</strong>. Versão 2018-10. Cambridge: Babraham Bioinformatics, 2018. Apostila de curso. Disponível em: <a href="https://www.bioinformatics.babraham.ac.uk/training/Advanced_R_Course/Advanced%20R%20course%20booklet.pdf">https://www.bioinformatics.babraham.ac.uk/training/Advanced_R_Course/Advanced%20R%20course%20booklet.pdf</a>. Acesso em: 7 dez. 2026. <span class="uso">Base da Parte 2 e das seções 32 e 33.</span></li>
+  <li id="ref3">ANDREWS, Simon. <strong>Plotting Complex Figures Using R</strong> (Core R Plotting). Versão 2017-11. Cambridge: Babraham Bioinformatics, 2017. Apostila de curso. Disponível em: <a href="https://www.bioinformatics.babraham.ac.uk/training/Core_R_Plotting/Core%20R%20Plotting.pdf">https://www.bioinformatics.babraham.ac.uk/training/Core_R_Plotting/Core%20R%20Plotting.pdf</a>. Acesso em: 7 dez. 2026. <span class="uso">Base da Parte 3.</span></li>
+  <li id="ref4">ANDREWS, Simon. <strong>Advanced R (with Tidyverse)</strong>. Versão 2026-02. Cambridge: Babraham Bioinformatics, 2026. Slides de curso. Disponível em: <a href="https://www.bioinformatics.babraham.ac.uk/training/Advanced_R_Tidyverse/Advanced%20R%20Slides.pdf">https://www.bioinformatics.babraham.ac.uk/training/Advanced_R_Tidyverse/Advanced%20R%20Slides.pdf</a>. Acesso em: 7 dez. 2026. <span class="uso">Base da Parte 4.</span></li>
+</ol>
+<p class="nota-refs">Observação: as apostilas de 2017 e 2018 usam <code>biocLite()</code> para instalar pacotes do Bioconductor; hoje o método oficial é <code>BiocManager::install()</code>, como mostrado na seção 17.</p>
+
+<footer>Guia de estudo em R · exemplos com dados fictícios · referências: Babraham Bioinformatics (CC BY-NC-SA 2.0 UK).</footer>
+</main>
+</div>
+<button class="menu-btn" id="menuBtn" type="button">Sumário</button>
+<script>
+(function(){
+  // destaque de sintaxe simples para R
+  var re = /(#.*$)|("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*')|(\b(?:if|else|for|while|repeat|function|return|in|next|break|TRUE|FALSE|NULL|NA|Inf|NaN)\b)|(\b\d+(?:\.\d+)?(?:e[+-]?\d+)?L?\b)|([A-Za-z_.][\w.]*)(?=\()|(<-|\|>|%>%|%in%|->|\\(?=\())/gm;
+  function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+  document.querySelectorAll("pre code.r").forEach(function(el){
+    var src = el.textContent, out = "", last = 0, m;
+    re.lastIndex = 0;
+    while ((m = re.exec(src)) !== null){
+      if (m[0] === "") { re.lastIndex++; continue; }
+      out += esc(src.slice(last, m.index));
+      var cls = m[1] ? (m[1].indexOf("#>") === 0 ? "tk-out" : "tk-com")
+              : m[2] ? "tk-str" : m[3] ? "tk-kw" : m[4] ? "tk-num" : m[5] ? "tk-fun" : "tk-op";
+      out += '<span class="' + cls + '">' + esc(m[0]) + "</span>";
+      last = m.index + m[0].length;
+    }
+    el.innerHTML = out + esc(src.slice(last));
+  });
+
+  // botão copiar (ignora as linhas de saída "#>")
+  document.querySelectorAll(".copiar").forEach(function(b){
+    b.addEventListener("click", function(){
+      var txt = b.parentNode.querySelector("code").textContent
+        .split("\n").filter(function(l){ return l.indexOf("#>") !== 0; }).join("\n");
+      function ok(){ b.textContent = "Copiado!"; setTimeout(function(){ b.textContent = "Copiar"; }, 1400); }
+      if (navigator.clipboard && window.isSecureContext){ navigator.clipboard.writeText(txt).then(ok, fallback); }
+      else fallback();
+      function fallback(){
+        var t = document.createElement("textarea"); t.value = txt; document.body.appendChild(t);
+        t.select(); try { document.execCommand("copy"); ok(); } catch(e){} document.body.removeChild(t);
+      }
+    });
+  });
+
+  // busca no sumário
+  var busca = document.getElementById("busca");
+  busca.addEventListener("input", function(){
+    var q = busca.value.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+    document.querySelectorAll("#toc li li").forEach(function(li){
+      var t = li.textContent.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+      li.style.display = t.indexOf(q) >= 0 ? "" : "none";
+    });
+  });
+
+  // seção ativa no sumário
+  var links = {};
+  document.querySelectorAll("#toc li li a").forEach(function(a){ links[a.getAttribute("href").slice(1)] = a; });
+  if ("IntersectionObserver" in window){
+    var obs = new IntersectionObserver(function(ents){
+      ents.forEach(function(e){
+        if (e.isIntersecting && links[e.target.id]){
+          Object.keys(links).forEach(function(k){ links[k].classList.remove("ativo"); });
+          links[e.target.id].classList.add("ativo");
+        }
+      });
+    }, {rootMargin: "0px 0px -75% 0px"});
+    document.querySelectorAll("main h2[id]").forEach(function(h){ obs.observe(h); });
+  }
+
+  // menu no celular
+  var nav = document.getElementById("lateral");
+  document.getElementById("menuBtn").addEventListener("click", function(){ nav.classList.toggle("aberto"); });
+  nav.addEventListener("click", function(e){ if (e.target.tagName === "A") nav.classList.remove("aberto"); });
+})();
+</script>
+</body>
+</html>
